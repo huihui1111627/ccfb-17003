@@ -1,0 +1,637 @@
+{
+ "seed": 20240517,
+ "n_train": 20000,
+ "n_batch": 300000,
+ "n_features": 12,
+ "cat_features": [
+  9,
+  10,
+  11
+ ],
+ "naive_check_rows": 2000,
+ "models": [
+  {
+   "name": "reg_shallow",
+   "objective": "regression",
+   "out_dim": 1,
+   "n_trees": 120,
+   "train_seconds": 12.55,
+   "stats": {
+    "n_trees": 120,
+    "objective": "regression",
+    "out_dim": 1,
+    "depth_min": 5,
+    "depth_max": 5,
+    "depth_mean": 5.0,
+    "nodes_total": 5928,
+    "array_bytes": 231192
+   },
+   "strategies": {
+    "dense_heap": 114,
+    "sparse": 6
+   },
+   "memory": {
+    "compiled_bytes": 183894,
+    "uncompiled_array_bytes": 231192,
+    "pad_all_to_perfect_bytes": 173880
+   },
+   "bitwise": {
+    "full_batch_vs_numpy_ref": true,
+    "subset_vs_pure_python_naive": true,
+    "quantised_equals_float64": true
+   },
+   "speed": {
+    "n_rows": 300000,
+    "compiled_s": 1.7142959160264581,
+    "compiled_rows_per_s": 174998.9585784966,
+    "naive_subset_rows": 2000,
+    "naive_subset_s": 0.7931134579703212,
+    "naive_ms_per_row": 0.3965567289851606,
+    "naive_full_extrapolated_s": 118.96701869554818,
+    "speedup_vs_naive": 69.39701458969822,
+    "numpy_reference_s": 5.210096792026889,
+    "speedup_vs_numpy_reference": 3.039205042326238
+   },
+   "ablation": [
+    {
+     "n_trees": 12,
+     "seconds": 0.16954166698269546,
+     "metric": "rmse",
+     "value": 0.7564255437489943
+    },
+    {
+     "n_trees": 30,
+     "seconds": 0.43440624995855615,
+     "metric": "rmse",
+     "value": 0.5975123386371358
+    },
+    {
+     "n_trees": 60,
+     "seconds": 0.8752080000122078,
+     "metric": "rmse",
+     "value": 0.5402569430899258
+    },
+    {
+     "n_trees": 90,
+     "seconds": 1.2761123329983093,
+     "metric": "rmse",
+     "value": 0.44634363441143154
+    },
+    {
+     "n_trees": 120,
+     "seconds": 1.6999672499950975,
+     "metric": "rmse",
+     "value": 0.3915303657391315
+    }
+   ],
+   "sample_predictions": {
+    "margins": [
+     [
+      1.092695606124766
+     ],
+     [
+      1.1709700717501008
+     ],
+     [
+      -0.16923969166338493
+     ],
+     [
+      0.6672324039041334
+     ],
+     [
+      0.3058047121294489
+     ]
+    ],
+    "proba": [
+     [
+      1.092695606124766
+     ],
+     [
+      1.1709700717501008
+     ],
+     [
+      -0.16923969166338493
+     ],
+     [
+      0.6672324039041334
+     ],
+     [
+      0.3058047121294489
+     ]
+    ]
+   }
+  },
+  {
+   "name": "bin_deep",
+   "objective": "binary",
+   "out_dim": 1,
+   "n_trees": 200,
+   "train_seconds": 48.17,
+   "stats": {
+    "n_trees": 200,
+    "objective": "binary",
+    "out_dim": 1,
+    "depth_min": 9,
+    "depth_max": 9,
+    "depth_mean": 9.0,
+    "nodes_total": 60040,
+    "array_bytes": 2341560
+   },
+   "strategies": {
+    "dense_heap": 28,
+    "sparse": 172
+   },
+   "memory": {
+    "compiled_bytes": 2292154,
+    "uncompiled_array_bytes": 2341560,
+    "pad_all_to_perfect_bytes": 4705800
+   },
+   "bitwise": {
+    "full_batch_vs_numpy_ref": true,
+    "subset_vs_pure_python_naive": true,
+    "quantised_equals_float64": true
+   },
+   "speed": {
+    "n_rows": 300000,
+    "compiled_s": 5.675592250016052,
+    "compiled_rows_per_s": 52857.919805488404,
+    "naive_subset_rows": 2000,
+    "naive_subset_s": 1.738677125016693,
+    "naive_ms_per_row": 0.8693385625083465,
+    "naive_full_extrapolated_s": 260.80156875250395,
+    "speedup_vs_naive": 45.95142802088475,
+    "numpy_reference_s": 15.484761958010495,
+    "speedup_vs_numpy_reference": 2.728307685945321
+   },
+   "ablation": [
+    {
+     "n_trees": 20,
+     "seconds": 0.535436958016362,
+     "metric": "error_rate",
+     "value": 0.12484333333333333
+    },
+    {
+     "n_trees": 50,
+     "seconds": 1.3694547080085613,
+     "metric": "error_rate",
+     "value": 0.11940666666666666
+    },
+    {
+     "n_trees": 100,
+     "seconds": 2.8847004999988712,
+     "metric": "error_rate",
+     "value": 0.11325666666666667
+    },
+    {
+     "n_trees": 150,
+     "seconds": 4.617540457984433,
+     "metric": "error_rate",
+     "value": 0.11131666666666666
+    },
+    {
+     "n_trees": 200,
+     "seconds": 6.191644250007812,
+     "metric": "error_rate",
+     "value": 0.11054333333333333
+    }
+   ],
+   "sample_predictions": {
+    "margins": [
+     [
+      3.2157067956533534
+     ],
+     [
+      1.7962213025374991
+     ],
+     [
+      -2.098946826870421
+     ],
+     [
+      -1.1205392868313162
+     ],
+     [
+      -0.9584676540583359
+     ]
+    ],
+    "proba": [
+     [
+      0.038578907857171774,
+      0.9614210921428282
+     ],
+     [
+      0.14231166605001755,
+      0.8576883339499825
+     ],
+     [
+      0.8908007738034349,
+      0.10919922619656512
+     ],
+     [
+      0.7540887349164844,
+      0.24591126508351552
+     ],
+     [
+      0.7228148990668017,
+      0.27718510093319826
+     ]
+    ]
+   }
+  },
+  {
+   "name": "multi_k5",
+   "objective": "multiclass",
+   "out_dim": 5,
+   "n_trees": 150,
+   "train_seconds": 52.09,
+   "stats": {
+    "n_trees": 150,
+    "objective": "multiclass",
+    "out_dim": 5,
+    "depth_min": 6,
+    "depth_max": 6,
+    "depth_mean": 6.0,
+    "nodes_total": 15692,
+    "array_bytes": 1114132
+   },
+   "strategies": {
+    "dense_heap": 150
+   },
+   "memory": {
+    "compiled_bytes": 1091946,
+    "uncompiled_array_bytes": 1114132,
+    "pad_all_to_perfect_bytes": 1047750
+   },
+   "bitwise": {
+    "full_batch_vs_numpy_ref": true,
+    "subset_vs_pure_python_naive": true,
+    "quantised_equals_float64": true
+   },
+   "speed": {
+    "n_rows": 300000,
+    "compiled_s": 2.9388846670044586,
+    "compiled_rows_per_s": 102079.54172825145,
+    "naive_subset_rows": 2000,
+    "naive_subset_s": 1.0611374999862164,
+    "naive_ms_per_row": 0.5305687499931082,
+    "naive_full_extrapolated_s": 159.17062499793246,
+    "speedup_vs_naive": 54.160214854627704,
+    "numpy_reference_s": 8.380665167002007,
+    "speedup_vs_numpy_reference": 2.851648198751616
+   },
+   "ablation": [
+    {
+     "n_trees": 15,
+     "seconds": 0.29953937500249594,
+     "metric": "error_rate",
+     "value": 0.34309
+    },
+    {
+     "n_trees": 38,
+     "seconds": 0.7903641670127399,
+     "metric": "error_rate",
+     "value": 0.32133
+    },
+    {
+     "n_trees": 75,
+     "seconds": 1.4985428749932908,
+     "metric": "error_rate",
+     "value": 0.30933
+    },
+    {
+     "n_trees": 112,
+     "seconds": 2.225998958980199,
+     "metric": "error_rate",
+     "value": 0.3043866666666667
+    },
+    {
+     "n_trees": 150,
+     "seconds": 2.9182391660287976,
+     "metric": "error_rate",
+     "value": 0.30312666666666666
+    }
+   ],
+   "sample_predictions": {
+    "margins": [
+     [
+      -6.662117605046748,
+      -4.396974848510333,
+      -1.547436284068048,
+      -0.3979153122134139,
+      -1.6158819773159374
+     ],
+     [
+      -5.926302030338172,
+      -3.651198660813555,
+      -2.416437041812587,
+      -0.11307841930017812,
+      -0.8250267532956722
+     ],
+     [
+      -3.8246434199327446,
+      -1.0485814479745132,
+      -0.6421391507583597,
+      -1.4859391571752198,
+      -4.92815847061997
+     ],
+     [
+      -6.052982229494556,
+      -2.3672725796356517,
+      -0.8940932851068798,
+      -0.33244171456906063,
+      -3.274668750579532
+     ],
+     [
+      -4.302517640028097,
+      -2.4016896702544637,
+      -1.1584293883718741,
+      -0.749919421031651,
+      -3.402125545183367
+     ]
+    ],
+    "proba": [
+     [
+      0.0011655843644843027,
+      0.011227490930772695,
+      0.19400887057912206,
+      0.6124240008695234,
+      0.18117405325609745
+     ],
+     [
+      0.0018412808193203005,
+      0.017913682322850767,
+      0.06157933943139435,
+      0.616269912958517,
+      0.30239578446791776
+     ],
+     [
+      0.01928186090618471,
+      0.30958316899086025,
+      0.4648287572250493,
+      0.19991036024710887,
+      0.00639585263079682
+     ],
+     [
+      0.0018656504193367066,
+      0.07438984142053368,
+      0.32456917482440606,
+      0.5691535502352392,
+      0.030021783100484374
+     ],
+     [
+      0.014651069579248248,
+      0.09803664245555363,
+      0.33988305184426354,
+      0.5113792875738286,
+      0.03604994854710606
+     ]
+    ]
+   }
+  },
+  {
+   "name": "deep_sparse",
+   "objective": "binary",
+   "out_dim": 1,
+   "n_trees": 80,
+   "train_seconds": 23.11,
+   "stats": {
+    "n_trees": 80,
+    "objective": "binary",
+    "out_dim": 1,
+    "depth_min": 10,
+    "depth_max": 14,
+    "depth_mean": 13.4125,
+    "nodes_total": 29330,
+    "array_bytes": 1143870
+   },
+   "strategies": {
+    "sparse": 80
+   },
+   "memory": {
+    "compiled_bytes": 980366,
+    "uncompiled_array_bytes": 1143870,
+    "pad_all_to_perfect_bytes": 47149264
+   },
+   "bitwise": {
+    "full_batch_vs_numpy_ref": true,
+    "subset_vs_pure_python_naive": true,
+    "quantised_equals_float64": true
+   },
+   "speed": {
+    "n_rows": 300000,
+    "compiled_s": 3.875095749972388,
+    "compiled_rows_per_s": 77417.44187924586,
+    "naive_subset_rows": 2000,
+    "naive_subset_s": 0.7405517500010319,
+    "naive_ms_per_row": 0.37027587500051595,
+    "naive_full_extrapolated_s": 111.08276250015479,
+    "speedup_vs_naive": 28.66581103213935,
+    "numpy_reference_s": 9.734950874990318,
+    "speedup_vs_numpy_reference": 2.512183311872922
+   },
+   "ablation": [
+    {
+     "n_trees": 8,
+     "seconds": 0.3558101669768803,
+     "metric": "error_rate",
+     "value": 0.12771
+    },
+    {
+     "n_trees": 20,
+     "seconds": 0.9065186660154723,
+     "metric": "error_rate",
+     "value": 0.11986666666666666
+    },
+    {
+     "n_trees": 40,
+     "seconds": 1.8354425830184482,
+     "metric": "error_rate",
+     "value": 0.11508333333333333
+    },
+    {
+     "n_trees": 60,
+     "seconds": 2.6209897079970688,
+     "metric": "error_rate",
+     "value": 0.11392
+    },
+    {
+     "n_trees": 80,
+     "seconds": 3.5842354159685783,
+     "metric": "error_rate",
+     "value": 0.11244666666666667
+    }
+   ],
+   "sample_predictions": {
+    "margins": [
+     [
+      4.038687715112383
+     ],
+     [
+      0.2436802007126963
+     ],
+     [
+      -3.186025709084223
+     ],
+     [
+      -0.16173902743339696
+     ],
+     [
+      -1.5179591634116423
+     ]
+    ],
+    "proba": [
+     [
+      0.017315471807212157,
+      0.9826845281927878
+     ],
+     [
+      0.43937962340374503,
+      0.560620376596255
+     ],
+     [
+      0.9603050000733678,
+      0.03969499992663217
+     ],
+     [
+      0.540346840706603,
+      0.45965315929339695
+     ],
+     [
+      0.8202377604158304,
+      0.17976223958416956
+     ]
+    ]
+   }
+  },
+  {
+   "name": "cat_heavy",
+   "objective": "binary",
+   "out_dim": 1,
+   "n_trees": 100,
+   "train_seconds": 13.58,
+   "stats": {
+    "n_trees": 100,
+    "objective": "binary",
+    "out_dim": 1,
+    "depth_min": 6,
+    "depth_max": 6,
+    "depth_mean": 6.0,
+    "nodes_total": 9110,
+    "array_bytes": 355290
+   },
+   "strategies": {
+    "dense_heap": 96,
+    "sparse": 4
+   },
+   "memory": {
+    "compiled_bytes": 311650,
+    "uncompiled_array_bytes": 355290,
+    "pad_all_to_perfect_bytes": 292100
+   },
+   "bitwise": {
+    "full_batch_vs_numpy_ref": true,
+    "subset_vs_pure_python_naive": true,
+    "quantised_equals_float64": true
+   },
+   "speed": {
+    "n_rows": 300000,
+    "compiled_s": 1.7925288749975152,
+    "compiled_rows_per_s": 167361.32074883083,
+    "naive_subset_rows": 2000,
+    "naive_subset_s": 0.7184850419871509,
+    "naive_ms_per_row": 0.35924252099357545,
+    "naive_full_extrapolated_s": 107.77275629807264,
+    "speedup_vs_naive": 60.12330278262437,
+    "numpy_reference_s": 5.205336708051618,
+    "speedup_vs_numpy_reference": 2.9039067546729664
+   },
+   "ablation": [
+    {
+     "n_trees": 10,
+     "seconds": 0.17284162499709055,
+     "metric": "error_rate",
+     "value": 0.12186
+    },
+    {
+     "n_trees": 25,
+     "seconds": 0.444990708027035,
+     "metric": "error_rate",
+     "value": 0.11666
+    },
+    {
+     "n_trees": 50,
+     "seconds": 0.8930926659959368,
+     "metric": "error_rate",
+     "value": 0.11249333333333333
+    },
+    {
+     "n_trees": 75,
+     "seconds": 1.3692243749974295,
+     "metric": "error_rate",
+     "value": 0.10887666666666666
+    },
+    {
+     "n_trees": 100,
+     "seconds": 1.7954667920130305,
+     "metric": "error_rate",
+     "value": 0.10628
+    }
+   ],
+   "sample_predictions": {
+    "margins": [
+     [
+      1.9745900551836673
+     ],
+     [
+      1.3328905456630151
+     ],
+     [
+      -2.220691596527045
+     ],
+     [
+      0.07023497207562716
+     ],
+     [
+      -0.22189269439575293
+     ]
+    ],
+    "proba": [
+     [
+      0.12189672360598036,
+      0.8781032763940196
+     ],
+     [
+      0.20868163702135079,
+      0.7913183629786492
+     ],
+     [
+      0.9020922957313129,
+      0.09790770426868707
+     ],
+     [
+      0.4824484714576017,
+      0.5175515285423983
+     ],
+     [
+      0.5552466805713598,
+      0.4447533194286402
+     ]
+    ]
+   }
+  }
+ ],
+ "multiclass_vs_binary": {
+  "binary_seconds_per_tree": 0.028377961250080262,
+  "multiclass_seconds_per_tree": 0.01959256444669639,
+  "ratio": 0.6904148002048941,
+  "note": "multi-output leaves: one traversal scores all classes; a one-tree-per-class layout would need K times the traversals"
+ },
+ "deep_chain_test": {
+  "depth": 40,
+  "n_nodes": 81,
+  "strategy": "sparse",
+  "bytes": 2997,
+  "pad_to_perfect_slots": 2199023255551,
+  "bitwise_ok": true
+ },
+ "all_bitwise_ok": true
+}

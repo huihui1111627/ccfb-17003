@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>treec · 树集成推理编译器监控</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --line:#2a3550; --fg:#dbe4f5;
+          --dim:#8b98b8; --ok:#4ade80; --bad:#f87171; --acc:#7cc7ff; --warn:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:14px/1.5 -apple-system, "SF Pro", "PingFang SC", sans-serif; }
+  header { padding:18px 28px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--dim); font-size:13px; }
+  .badge { padding:2px 10px; border-radius:99px; font-size:12px; font-weight:600; }
+  .badge.ok { background:#12351f; color:var(--ok); }
+  .badge.bad { background:#3d1414; color:var(--bad); }
+  nav { display:flex; gap:8px; padding:12px 28px 0; flex-wrap:wrap; }
+  nav button { background:var(--card); color:var(--dim); border:1px solid var(--line);
+               border-radius:8px; padding:6px 14px; cursor:pointer; font-size:13px; }
+  nav button.active { color:var(--fg); border-color:var(--acc); }
+  main { padding:20px 28px 60px; max-width:1280px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+           gap:12px; margin:14px 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+          padding:12px 14px; }
+  .card .k { color:var(--dim); font-size:12px; }
+  .card .v { font-size:20px; font-weight:650; margin-top:2px; }
+  .card .v small { font-size:12px; color:var(--dim); font-weight:400; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px;
+            padding:16px 18px; margin-bottom:18px; }
+  section h2 { font-size:15px; margin:0 0 10px; }
+  section h2 .hint { color:var(--dim); font-weight:400; font-size:12px; margin-left:8px; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; }
+  th, td { text-align:right; padding:4px 10px; border-bottom:1px solid var(--line);
+           white-space:nowrap; }
+  th { color:var(--dim); font-weight:500; position:sticky; top:0; background:var(--card); }
+  td.l, th.l { text-align:left; }
+  .scroll { overflow:auto; max-height:420px; }
+  .tag { padding:1px 8px; border-radius:6px; font-size:11px; }
+  .tag.dense { background:#14324a; color:var(--acc); }
+  .tag.sparse { background:#3a2a12; color:var(--warn); }
+  .tag.f16 { background:#12351f; color:var(--ok); }
+  .tag.f32 { background:#2a2f12; color:#d9f99d; }
+  .tag.f64 { background:#33222e; color:#f0abfc; }
+  .bar { height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .bar > div { height:100%; background:var(--acc); }
+  .mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:12px; }
+  .path-tree { margin:6px 0; padding:8px 10px; background:#141b2b; border-radius:8px; }
+  .path-tree .t { color:var(--dim); font-size:12px; margin-bottom:3px; }
+  .node { display:inline-block; min-width:34px; text-align:center; padding:1px 4px;
+          margin:1px; border-radius:4px; background:#22304d; font-size:11px; }
+  .node.leaf { background:#12351f; color:var(--ok); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:900px){ .grid2{ grid-template-columns:1fr; } }
+  select { background:var(--card); color:var(--fg); border:1px solid var(--line);
+           border-radius:6px; padding:3px 8px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>treec · 树集成模型推理编译器</h1>
+  <span id="status" class="badge">加载中…</span>
+  <span class="sub" id="meta"></span>
+</header>
+<nav id="tabs"></nav>
+<main id="main">正在读取 results/summary.json …（先运行 python3 scripts/run_acceptance.py）</main>
+
+<script>
+let SUMMARY = null, MODEL = null;
+const fmtMB = b => (b/1e6).toFixed(2)+" MB";
+const fmtKB = b => b>1e6 ? fmtMB(b) : (b/1e3).toFixed(1)+" KB";
+const fmtS = s => s>=60 ? (s/60).toFixed(1)+" min" : s.toFixed(3)+" s";
+const esc = s => String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+async function boot() {
+  const r = await fetch("/api/summary");
+  if (!r.ok) { document.getElementById("main").textContent = "找不到 results/summary.json，请先运行验收脚本。"; return; }
+  SUMMARY = await r.json();
+  const st = document.getElementById("status");
+  st.textContent = SUMMARY.all_bitwise_ok ? "逐位一致 ✓ 全部通过" : "存在不一致 ✗";
+  st.className = "badge " + (SUMMARY.all_bitwise_ok ? "ok" : "bad");
+  document.getElementById("meta").textContent =
+    `种子 ${SUMMARY.seed} · 训练 ${SUMMARY.n_train.toLocaleString()} 行 · 批量 ${SUMMARY.n_batch.toLocaleString()} 行 · ${SUMMARY.n_features} 特征(类别列 ${SUMMARY.cat_features.join("/")})`;
+  const tabs = document.getElementById("tabs");
+  SUMMARY.models.forEach((m,i) => {
+    const b = document.createElement("button");
+    b.textContent = m.name;
+    b.onclick = () => select(i);
+    tabs.appendChild(b);
+  });
+  select(0);
+}
+
+async function select(i) {
+  MODEL = SUMMARY.models[i];
+  [...document.getElementById("tabs").children].forEach((b,j)=>b.className = j===i?"active":"");
+  const [trees, paths] = await Promise.all([
+    fetch(`/api/trees?model=${MODEL.name}`).then(r=>r.json()),
+    fetch(`/api/paths?model=${MODEL.name}`).then(r=>r.json()),
+  ]);
+  render(trees, paths);
+}
+
+function cards(m) {
+  const sp = m.speed, mem = m.memory;
+  const saved = 1 - mem.compiled_bytes / mem.pad_all_to_perfect_bytes;
+  return `<div class="cards">
+    <div class="card"><div class="k">目标 / 输出维</div><div class="v">${m.objective}<small> ×${m.out_dim}</small></div></div>
+    <div class="card"><div class="k">树数量</div><div class="v">${m.n_trees}</div></div>
+    <div class="card"><div class="k">深度范围</div><div class="v">${m.stats.depth_min}–${m.stats.depth_max}</div></div>
+    <div class="card"><div class="k">节点总数</div><div class="v">${m.stats.nodes_total.toLocaleString()}</div></div>
+    <div class="card"><div class="k">编译后内存</div><div class="v">${fmtMB(mem.compiled_bytes)}<small> 原始 ${fmtMB(mem.uncompiled_array_bytes)}</small></div></div>
+    <div class="card"><div class="k">若全部补齐满树</div><div class="v">${fmtMB(mem.pad_all_to_perfect_bytes)}<small> 省 ${(saved*100).toFixed(1)}%</small></div></div>
+    <div class="card"><div class="k">批量吞吐</div><div class="v">${(sp.compiled_rows_per_s/1e6).toFixed(2)}<small> M行/s</small></div></div>
+    <div class="card"><div class="k">对朴素实现加速</div><div class="v">${Math.round(sp.speedup_vs_naive).toLocaleString()}×</div></div>
+  </div>`;
+}
+
+function speedSection(m) {
+  const sp = m.speed;
+  const rows = m.ablation.map(a =>
+    `<tr><td>${a.n_trees}</td><td>${fmtS(a.seconds)}</td>
+     <td>${(SUMMARY.n_batch/a.seconds/1e6).toFixed(2)} M行/s</td>
+     <td>${a.metric} ${a.value.toFixed(4)}</td></tr>`).join("");
+  return `<section><h2>执行速度 <span class="hint">批量 ${sp.n_rows.toLocaleString()} 行 · 朴素实现为逐树逐条逐节点纯 Python 遍历（实测 ${sp.naive_subset_rows.toLocaleString()} 行后按行外推）</span></h2>
+    <div class="grid2"><div>
+    <table>
+      <tr><th class="l">方式</th><th>耗时</th><th>吞吐</th><th>相对加速</th></tr>
+      <tr><td class="l"><b>编译后批量执行</b></td><td>${fmtS(sp.compiled_s)}</td>
+          <td>${(sp.compiled_rows_per_s/1e6).toFixed(2)} M行/s</td><td>1×</td></tr>
+      <tr><td class="l">numpy 逐树遍历(未编译结构)</td><td>${fmtS(sp.numpy_reference_s)}</td>
+          <td>${(sp.n_rows/sp.numpy_reference_s/1e6).toFixed(2)} M行/s</td><td>${sp.speedup_vs_numpy_reference.toFixed(1)}×</td></tr>
+      <tr><td class="l">朴素逐树逐条遍历(外推)</td><td>~${fmtS(sp.naive_full_extrapolated_s)}</td>
+          <td>${(sp.n_rows/sp.naive_full_extrapolated_s).toFixed(0)} 行/s</td>
+          <td>${Math.round(sp.speedup_vs_naive).toLocaleString()}×</td></tr>
+    </table>
+    <div style="color:var(--dim);font-size:12px;margin-top:6px">
+      朴素实测 ${sp.naive_subset_rows} 行用时 ${sp.naive_subset_s.toFixed(2)}s（${sp.naive_ms_per_row.toFixed(2)} ms/行）</div>
+    </div><div>
+    <table>
+      <tr><th>只用前 N 棵树</th><th>耗时</th><th>吞吐</th><th>精度</th></tr>
+      ${rows}
+    </table>
+    <div style="color:var(--dim);font-size:12px;margin-top:6px">截断树数 → 速度/精度取舍（需求 6）</div>
+    </div></div>
+    <div style="margin-top:10px;font-size:13px">逐位一致核对：
+      ${Object.entries(m.bitwise).map(([k,v]) =>
+        `<span class="${v?'ok':'bad'}">${v?'✓':'✗'} ${k}</span>`).join(' · ')}</div>
+  </section>`;
+}
+
+function treeSection(trees) {
+  const rows = trees.map(t =>
+    `<tr><td>${t.i}</td><td>${t.depth}</td><td>${t.n_nodes}</td><td>${t.n_slots}</td>
+     <td><div class="bar"><div style="width:${Math.min(100,t.fill*100)}%"></div></div></td>
+     <td>${(t.fill*100).toFixed(0)}%</td>
+     <td><span class="tag ${t.strategy==='dense_heap'?'dense':'sparse'}">${t.strategy}</span></td>
+     <td><span class="tag ${t.thr_dtype==='float16'?'f16':t.thr_dtype==='float32'?'f32':'f64'}">${t.thr_dtype.replace('float','f')}</span></td>
+     <td>${fmtKB(t.bytes)}</td><td>${fmtKB(t.padded_bytes)}</td></tr>`).join("");
+  return `<section><h2>每棵树的形状与编译策略 <span class="hint">浅而满 → dense_heap(堆布局,无子指针) · 深而稀 → sparse(显式子节点,不补齐)</span></h2>
+    <div class="scroll"><table>
+      <tr><th>#</th><th>深度</th><th>节点数</th><th>槽位数</th><th class="l">填充率</th><th></th>
+          <th>执行方式</th><th>阈值精度</th><th>内存</th><th>若补满</th></tr>
+      ${rows}
+    </table></div></section>`;
+}
+
+function pathSection(paths) {
+  const n = paths.n_probe_samples;
+  const opts = Array.from({length:n}, (_,i)=>`<option value="${i}">样本 ${i}</option>`).join("");
+  return `<section><h2>单条样本的节点路径 <span class="hint">批量执行时记录的每棵树经过的槽位编号</span></h2>
+    <select id="sampleSel" onchange="renderPaths(${n})">${opts}</select>
+    <select id="treeCountSel" onchange="renderPaths(${n})">
+      <option value="20">前 20 棵树</option><option value="50">前 50 棵树</option><option value="9999">全部树</option>
+    </select>
+    <div id="pathBox" style="margin-top:10px"></div></section>`;
+}
+
+let PATHS = null;
+function renderPaths() {
+  const s = +document.getElementById("sampleSel").value;
+  const k = +document.getElementById("treeCountSel").value;
+  const box = document.getElementById("pathBox");
+  const html = PATHS.trees.slice(0, k).map(t => {
+    const seq = t.nodes.map(step => step[s]);
+    const nodes = seq.map((nd, j) =>
+      `<span class="node ${j===seq.length-1?'leaf':''}" title="第${j}层 槽位${nd}">${nd}</span>`).join("→");
+    return `<div class="path-tree"><div class="t">树 ${t.tree} · 深度 ${t.depth} · ${t.strategy}</div>
+            <div class="mono">${nodes}</div></div>`;
+  }).join("");
+  box.innerHTML = html || "无";
+}
+
+function multiSection() {
+  const mc = SUMMARY.multiclass_vs_binary, dc = SUMMARY.deep_chain_test;
+  const multi = SUMMARY.models.find(m=>m.objective==="multiclass");
+  const scores = multi ? multi.sample_predictions.margins[0].map((v,i)=>
+    `<td>${v.toFixed(4)}</td>`).join("") : "";
+  const proba = multi ? multi.sample_predictions.proba[0].map(v=>
+    `<td>${v.toFixed(3)}</td>`).join("") : "";
+  return `<section><h2>多分类与极端形状</h2>
+    <div class="grid2"><div>
+      <h3 style="font-size:13px;margin:4px 0">多分类每类分数（样本 0，K=${multi?multi.out_dim:'-'}）</h3>
+      <table><tr><th>类别</th>${multi?multi.sample_predictions.margins[0].map((_,i)=>`<th>${i}</th>`).join(""):""}</tr>
+      <tr><td class="l">margin</td>${scores}</tr><tr><td class="l">softmax</td>${proba}</tr></table>
+      <div style="color:var(--dim);font-size:12px;margin-top:6px">
+        多输出叶子一次遍历出全部类别：每棵树耗时 二分类 ${(mc.binary_seconds_per_tree*1e3).toFixed(2)}ms vs
+        多分类 ${(mc.multiclass_seconds_per_tree*1e3).toFixed(2)}ms（比值 ${mc.ratio.toFixed(2)}，而非 K 倍）</div>
+    </div><div>
+      <h3 style="font-size:13px;margin:4px 0">深度 ${dc.depth} 退化链树（需求 5）</h3>
+      <table>
+        <tr><td class="l">节点数 / 执行方式</td><td>${dc.n_nodes} · <span class="tag sparse">${dc.strategy}</span></td></tr>
+        <tr><td class="l">实际内存</td><td>${fmtKB(dc.bytes)}</td></tr>
+        <tr><td class="l">若补齐满树槽位</td><td>${dc.pad_to_perfect_slots.toLocaleString()} 个（不可行）</td></tr>
+        <tr><td class="l">逐位一致</td><td class="${dc.bitwise_ok?'ok':'bad'}">${dc.bitwise_ok?'✓ 通过':'✗'}</td></tr>
+      </table>
+    </div></div></section>`;
+}
+
+function render(trees, paths) {
+  PATHS = paths;
+  const m = MODEL;
+  document.getElementById("main").innerHTML =
+    cards(m) + speedSection(m) + treeSection(trees) + pathSection(paths) +
+    multiSection();
+  if (document.getElementById("sampleSel")) renderPaths();
+}
+
+boot();
+</script>
+</body>
+</html>

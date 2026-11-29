@@ -1,0 +1,37 @@
+generating data ...
+
+=== reg_shallow ===
+trained 120 trees in 12.5s (depth 5..5, nodes 5928)
+strategies: {'dense_heap': 114, 'sparse': 6} | compiled 0.18 MB (uncompiled 0.23 MB, pad-all-perfect 0.2 MB)
+bitwise: full-batch vs numpy-ref=True subset vs pure-python-naive=True quantised==float64=True
+compiled 1.714s for 300000 rows (0.17 M rows/s) | naive 0.40 ms/row -> ~2.0 min full | speedup 69x | numpy-ref 5.21s (3.0x)
+
+=== bin_deep ===
+trained 200 trees in 48.2s (depth 9..9, nodes 60040)
+strategies: {'dense_heap': 28, 'sparse': 172} | compiled 2.29 MB (uncompiled 2.34 MB, pad-all-perfect 4.7 MB)
+bitwise: full-batch vs numpy-ref=True subset vs pure-python-naive=True quantised==float64=True
+compiled 5.676s for 300000 rows (0.05 M rows/s) | naive 0.87 ms/row -> ~4.3 min full | speedup 46x | numpy-ref 15.48s (2.7x)
+
+=== multi_k5 ===
+trained 150 trees in 52.1s (depth 6..6, nodes 15692)
+strategies: {'dense_heap': 150} | compiled 1.09 MB (uncompiled 1.11 MB, pad-all-perfect 1.0 MB)
+bitwise: full-batch vs numpy-ref=True subset vs pure-python-naive=True quantised==float64=True
+compiled 2.939s for 300000 rows (0.10 M rows/s) | naive 0.53 ms/row -> ~2.7 min full | speedup 54x | numpy-ref 8.38s (2.9x)
+
+=== deep_sparse ===
+trained 80 trees in 23.1s (depth 10..14, nodes 29330)
+strategies: {'sparse': 80} | compiled 0.98 MB (uncompiled 1.14 MB, pad-all-perfect 47.1 MB)
+bitwise: full-batch vs numpy-ref=True subset vs pure-python-naive=True quantised==float64=True
+compiled 3.875s for 300000 rows (0.08 M rows/s) | naive 0.37 ms/row -> ~1.9 min full | speedup 29x | numpy-ref 9.73s (2.5x)
+
+=== cat_heavy ===
+trained 100 trees in 13.6s (depth 6..6, nodes 9110)
+strategies: {'dense_heap': 96, 'sparse': 4} | compiled 0.31 MB (uncompiled 0.36 MB, pad-all-perfect 0.3 MB)
+bitwise: full-batch vs numpy-ref=True subset vs pure-python-naive=True quantised==float64=True
+compiled 1.793s for 300000 rows (0.17 M rows/s) | naive 0.36 ms/row -> ~1.8 min full | speedup 60x | numpy-ref 5.21s (2.9x)
+
+=== synthetic depth-40 chain ===
+depth=40 strategy=sparse bitwise=True bytes=2997 (pad-to-perfect would be 2,199,023,255,551 slots)
+
+ALL BITWISE CHECKS PASSED
+results written to /Users/shizhihui/ccfb/runs/17003/workspace/results
